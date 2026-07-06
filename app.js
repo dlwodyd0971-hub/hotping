@@ -302,7 +302,8 @@ function productCardHTML(p, opts) {
   const delay = Math.min(opts.idx || 0, 7) * 60;
   return `
   <div class="product-card reveal group cursor-pointer relative" data-id="${p.id}" style="--reveal-delay:${delay}ms">
-    <div class="relative aspect-[4/5] rounded-md overflow-hidden bg-line mb-3 card-hover">
+    <div class="bezel-shell mb-3">
+    <div class="relative aspect-[4/5] bezel-core bg-line card-hover">
       ${rankHTML}
       <img src="${p.image}" alt="${p.name}" class="card-img w-full h-full object-cover relative z-[1]" loading="lazy" />
       ${badgeHTML}
@@ -311,6 +312,7 @@ function productCardHTML(p, opts) {
           <path d="M12 21s-7.5-4.6-10-9.2C.4 8 2 4 6 4c2.2 0 3.7 1.2 6 3.4C14.3 5.2 15.8 4 18 4c4 0 5.6 4 4 7.8-2.5 4.6-10 9.2-10 9.2Z"/>
         </svg>
       </button>
+    </div>
     </div>
     <p class="text-sm leading-snug mb-1.5 line-clamp-2">${p.name}</p>
     <div class="flex items-baseline gap-1.5 mb-1.5">
@@ -384,12 +386,17 @@ function renderLookbook() {
   const wrap = document.getElementById("lookbook-scroll");
   wrap.innerHTML = LOOKBOOK.map(
     (look, i) => `
-    <div class="look-card reveal snap-x-child relative shrink-0 w-[240px] sm:w-[300px] h-[340px] sm:h-[420px] rounded-md overflow-hidden group cursor-pointer" data-look-id="${look.id}" style="--reveal-delay:${i * 80}ms">
-      <img src="${look.image}" class="w-full h-full object-cover group-hover:scale-105" />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-      <p class="absolute top-4 left-4 text-white font-serif text-lg">${look.title}</p>
-      <div class="look-overlay absolute inset-0 flex items-end justify-center opacity-0 group-hover:opacity-100 pb-5">
-        <span class="look-shop-btn bg-white/95 text-ink text-xs font-medium px-4 py-2.5 rounded-full">이 룩 쇼핑하기</span>
+    <div class="look-card reveal bezel-shell snap-x-child shrink-0 w-[248px] sm:w-[308px] h-[350px] sm:h-[430px] group cursor-pointer" data-look-id="${look.id}" style="--reveal-delay:${i * 80}ms">
+      <div class="bezel-core relative w-full h-full">
+        <img src="${look.image}" class="w-full h-full object-cover group-hover:scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        <p class="absolute top-4 left-4 text-white font-serif text-lg">${look.title}</p>
+        <div class="look-overlay absolute inset-0 flex items-end justify-center opacity-0 group-hover:opacity-100 pb-5">
+          <span class="look-shop-btn cta-pill bg-white/95 text-ink text-xs font-medium pl-4 pr-1">
+            <span>이 룩 쇼핑하기</span>
+            <span class="cta-arrow" style="width:1.5rem;height:1.5rem;background:rgba(34,34,34,0.08)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+        </div>
       </div>
     </div>`
   ).join("");
@@ -447,8 +454,8 @@ function renderReviews() {
   const grid = document.getElementById("review-grid");
   grid.innerHTML = REVIEWS.map(
     (r, i) => `
-    <div class="reveal bg-paper rounded-md overflow-hidden border border-line" style="--reveal-delay:${i * 90}ms">
-      <div class="aspect-square overflow-hidden">
+    <div class="reveal bezel-shell bg-paper" style="--reveal-delay:${i * 90}ms">
+      <div class="bezel-core aspect-square">
         <img src="${r.image}" class="w-full h-full object-cover" />
       </div>
       <div class="p-4">

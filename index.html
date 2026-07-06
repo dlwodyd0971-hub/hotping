@@ -73,6 +73,7 @@
   .card-img { transition: transform .6s var(--ease-out-quart); }
   .card-hover:hover .card-img { transform: scale(1.05); }
   .look-card img { transition: transform .7s var(--ease-out-quart); }
+  .promo-banner .bezel-core img { transition: transform .8s var(--ease-out-quart); }
   .look-overlay { transition: opacity .35s var(--ease-out-quart); }
   .product-card:active { transform: scale(.98) !important; transition-duration: .15s !important; }
   .heart-fill { fill: #C98A7D; stroke:#C98A7D; }
@@ -94,8 +95,27 @@
   .reveal-in .title-rule { width: 48px; }
 
   /* 스크롤 리빌 */
-  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease-out-quart), transform .7s var(--ease-out-quart); transition-delay: var(--reveal-delay, 0ms); }
-  .reveal-in { opacity: 1; transform: translateY(0); }
+  .reveal { opacity: 0; transform: translateY(26px); filter: blur(6px); transition: opacity .9s var(--ease-out-quart), transform .9s var(--ease-out-quart), filter .9s var(--ease-out-quart); transition-delay: var(--reveal-delay, 0ms); }
+  .reveal-in { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+  /* 필름 그레인 오버레이 (물성감) */
+  #grain-overlay {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    opacity: 0.035; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* 더블 베젤 (기계식 프레임) 카드 셸 */
+  .bezel-shell { padding: 6px; background: rgba(201,138,125,0.06); border: 1px solid rgba(34,34,34,0.06); border-radius: 1.75rem; }
+  .bezel-core { border-radius: calc(1.75rem - 6px); overflow: hidden; box-shadow: inset 0 1px 1px rgba(255,255,255,0.5); }
+
+  /* 넉넉한 필 버튼 + 원형 화살표 캡슐 */
+  .cta-pill { display: inline-flex; align-items: center; gap: .65rem; border-radius: 9999px; transition: transform .5s cubic-bezier(0.32,0.72,0,1), background-color .35s var(--ease-out-quart), color .35s var(--ease-out-quart); }
+  .cta-pill:active { transform: scale(0.97); }
+  .cta-arrow { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 9999px; background: rgba(255,255,255,0.16); transition: transform .5s cubic-bezier(0.32,0.72,0,1), background-color .35s var(--ease-out-quart); flex-shrink: 0; }
+  .cta-pill:hover .cta-arrow { transform: translate(2px, -2px) scale(1.06); }
+  .cta-pill.cta-dark .cta-arrow { background: rgba(34,34,34,0.08); }
+  .cta-pill.cta-rose .cta-arrow { background: rgba(255,255,255,0.22); }
 
   input[type="radio"].size-radio:checked + label,
   input[type="radio"].color-radio:checked + label { outline: 2px solid #222; outline-offset: 2px; transition: outline-color .2s var(--ease-out-quart); }
@@ -108,11 +128,15 @@
       scroll-behavior: auto !important;
     }
     .hero-slide img { transform: none !important; }
-    .reveal, .hero-slide .hero-copy > * { opacity: 1 !important; transform: none !important; }
+    .reveal, .hero-slide .hero-copy > * { opacity: 1 !important; transform: none !important; filter: none !important; }
+  }
+  @media (max-width: 767px) {
+    #grain-overlay { opacity: 0.025; }
   }
 </style>
 </head>
 <body class="bg-paper text-ink antialiased">
+<div id="grain-overlay" aria-hidden="true"></div>
 
 <!-- 1. 공지 바 -->
 <div id="notice-bar" class="bg-ink text-white text-[13px] sm:text-sm text-center py-2 px-10 relative">
@@ -198,25 +222,34 @@
     <div class="hero-slide is-active absolute inset-0" data-slide="0">
       <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=1600&auto=format&fit=crop" class="w-full h-full object-cover opacity-70" />
       <div class="hero-copy absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
-        <p class="tracking-[0.3em] text-xs sm:text-sm mb-4 font-light">SUMMER EDIT 2026</p>
-        <h1 class="font-serif text-3xl sm:text-5xl mb-7">여름의 무드를 입다</h1>
-        <button class="hero-shop-btn px-7 py-3 border border-white text-sm tracking-wide hover:bg-white hover:text-ink transition" data-filter="전체">컬렉션 보기</button>
+        <span class="rounded-full border border-white/30 bg-white/10 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] tracking-[0.25em] uppercase mb-6">Summer Edit 2026</span>
+        <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl leading-[1.05] mb-9">여름의 무드를 입다</h1>
+        <button class="hero-shop-btn cta-pill border border-white/70 text-sm tracking-wide pl-6 pr-1.5 py-1.5 hover:border-white" data-filter="전체">
+          <span>컬렉션 보기</span>
+          <span class="cta-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
       </div>
     </div>
     <div class="hero-slide absolute inset-0" data-slide="1">
       <img src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=1600&auto=format&fit=crop" class="w-full h-full object-cover opacity-70" />
       <div class="hero-copy absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
-        <p class="tracking-[0.3em] text-xs sm:text-sm mb-4 font-light">WEEKLY DROP</p>
-        <h1 class="font-serif text-3xl sm:text-5xl mb-7">NEW 5% — 이번 주 신상 전 품목 5% 할인</h1>
-        <button class="hero-shop-btn px-7 py-3 border border-white text-sm tracking-wide hover:bg-white hover:text-ink transition" data-filter="NEW">지금 보러가기</button>
+        <span class="rounded-full border border-white/30 bg-white/10 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] tracking-[0.25em] uppercase mb-6">Weekly Drop</span>
+        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.1] mb-9">NEW 5% — 이번 주 신상<br class="hidden sm:block" /> 전 품목 5% 할인</h1>
+        <button class="hero-shop-btn cta-pill border border-white/70 text-sm tracking-wide pl-6 pr-1.5 py-1.5 hover:border-white" data-filter="NEW">
+          <span>지금 보러가기</span>
+          <span class="cta-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
       </div>
     </div>
     <div class="hero-slide absolute inset-0" data-slide="2">
       <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=1600&auto=format&fit=crop" class="w-full h-full object-cover opacity-70" />
       <div class="hero-copy absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
-        <p class="tracking-[0.3em] text-xs sm:text-sm mb-4 font-light">SELF MADE</p>
-        <h1 class="font-serif text-3xl sm:text-5xl mb-7">MADE BY MOODROBE — 자체제작 라인 오픈</h1>
-        <button class="hero-shop-btn px-7 py-3 border border-white text-sm tracking-wide hover:bg-white hover:text-ink transition" data-filter="전체">구경하기</button>
+        <span class="rounded-full border border-white/30 bg-white/10 backdrop-blur-sm px-4 py-1.5 text-[10px] sm:text-[11px] tracking-[0.25em] uppercase mb-6">Self Made</span>
+        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl leading-[1.1] mb-9">MADE BY MOODROBE<br class="hidden sm:block" /> 자체제작 라인 오픈</h1>
+        <button class="hero-shop-btn cta-pill border border-white/70 text-sm tracking-wide pl-6 pr-1.5 py-1.5 hover:border-white" data-filter="전체">
+          <span>구경하기</span>
+          <span class="cta-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
       </div>
     </div>
 
@@ -238,34 +271,43 @@
     </div>
   </section>
 
-  <!-- 4. 기획전 배너 3개 -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-      <a href="#new-arrival" class="promo-banner group relative h-36 sm:h-48 rounded-md overflow-hidden" data-filter="전체">
-        <img src="https://images.unsplash.com/photo-1571513800374-df1bbe650e56?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
-          <span class="text-white font-serif text-xl sm:text-2xl">휴가룩 🌴</span>
+  <!-- 4. 기획전 배너 3개 (비대칭 벤토) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+    <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 sm:gap-4">
+      <a href="#new-arrival" class="promo-banner bezel-shell group relative sm:col-span-3 h-52 sm:h-[22rem]" data-filter="전체">
+        <div class="bezel-core relative w-full h-full">
+          <img src="https://images.unsplash.com/photo-1571513800374-df1bbe650e56?q=80&w=900&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105" />
+          <div class="absolute inset-0 bg-black/20 flex flex-col items-start justify-end p-6 sm:p-8">
+            <span class="text-white/70 text-[10px] tracking-[0.25em] uppercase mb-2">Vacation Mood</span>
+            <span class="text-white font-serif text-2xl sm:text-3xl">휴가룩 🌴</span>
+          </div>
         </div>
       </a>
-      <a href="#new-arrival" class="promo-banner group relative h-36 sm:h-48 rounded-md overflow-hidden" data-filter="아우터">
-        <img src="https://images.unsplash.com/photo-1551803091-e20673f15770?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
-          <span class="text-white font-serif text-xl sm:text-2xl">하객룩 💐</span>
-        </div>
-      </a>
-      <a href="#new-arrival" class="promo-banner group relative h-36 sm:h-48 rounded-md overflow-hidden" data-filter="SALE">
-        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-        <div class="absolute inset-0 bg-ink/35 flex items-center justify-center">
-          <span class="text-white font-serif text-xl sm:text-2xl">SALE 최대 50%</span>
-        </div>
-      </a>
+      <div class="sm:col-span-2 grid grid-rows-2 gap-3 sm:gap-4">
+        <a href="#new-arrival" class="promo-banner bezel-shell group relative h-40 sm:h-full" data-filter="아우터">
+          <div class="bezel-core relative w-full h-full">
+            <img src="https://images.unsplash.com/photo-1551803091-e20673f15770?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105" />
+            <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+              <span class="text-white font-serif text-xl sm:text-2xl">하객룩 💐</span>
+            </div>
+          </div>
+        </a>
+        <a href="#new-arrival" class="promo-banner bezel-shell group relative h-40 sm:h-full" data-filter="SALE">
+          <div class="bezel-core relative w-full h-full">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105" />
+            <div class="absolute inset-0 bg-ink/30 flex items-center justify-center">
+              <span class="text-white font-serif text-xl sm:text-2xl">SALE 최대 50%</span>
+            </div>
+          </div>
+        </a>
+      </div>
     </div>
   </section>
 
   <!-- 5. NEW ARRIVAL -->
-  <section id="new-arrival" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <div class="flex items-end justify-between mb-6">
-      <h2 class="reveal font-serif text-2xl sm:text-3xl">NEW ARRIVAL<span class="title-rule"></span></h2>
+  <section id="new-arrival" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+    <div class="flex items-end justify-between mb-8">
+      <h2 class="reveal font-serif text-3xl sm:text-4xl lg:text-5xl">NEW ARRIVAL<span class="title-rule"></span></h2>
     </div>
     <div id="filter-tabs-wrap" class="flex gap-2 overflow-x-auto no-scrollbar mb-8 pb-1">
       <span id="filter-indicator"></span>
@@ -280,32 +322,32 @@
   </section>
 
   <!-- 6. 룩북 -->
-  <section class="py-10 sm:py-16 bg-white/60 border-y border-line">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-6">
-      <h2 class="reveal font-serif text-2xl sm:text-3xl">LOOKBOOK<span class="title-rule"></span></h2>
-      <p class="reveal text-sm text-ink/50 mt-1" style="--reveal-delay:80ms">무드로브가 제안하는 이번 주 룩</p>
+  <section class="py-14 sm:py-24 bg-white/60 border-y border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-8">
+      <h2 class="reveal font-serif text-3xl sm:text-4xl lg:text-5xl">LOOKBOOK<span class="title-rule"></span></h2>
+      <p class="reveal text-sm text-ink/50 mt-2" style="--reveal-delay:80ms">무드로브가 제안하는 이번 주 룩</p>
     </div>
     <div id="lookbook-scroll" class="flex gap-4 overflow-x-auto no-scrollbar px-4 sm:px-6 snap-x">
     </div>
   </section>
 
   <!-- 7. BEST ITEM -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-    <h2 class="reveal font-serif text-2xl sm:text-3xl mb-8">BEST ITEM<span class="title-rule"></span></h2>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-24">
+    <h2 class="reveal font-serif text-3xl sm:text-4xl lg:text-5xl mb-10">BEST ITEM<span class="title-rule"></span></h2>
     <div id="best-grid" class="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10"></div>
   </section>
 
   <!-- 8. 리뷰 -->
-  <section class="bg-white/60 border-y border-line py-10 sm:py-16">
+  <section class="bg-white/60 border-y border-line py-14 sm:py-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <h2 class="reveal font-serif text-2xl sm:text-3xl mb-8">이번 주 포토 리뷰<span class="title-rule"></span></h2>
+      <h2 class="reveal font-serif text-3xl sm:text-4xl lg:text-5xl mb-10">이번 주 포토 리뷰<span class="title-rule"></span></h2>
       <div id="review-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
     </div>
   </section>
 
   <!-- 9. 브랜드 스토리 -->
-  <section class="max-w-3xl mx-auto px-6 py-16 sm:py-24 text-center">
-    <h2 class="reveal font-serif text-2xl sm:text-3xl mb-6 italic">"우리는 매일의 무드를 만듭니다"</h2>
+  <section class="max-w-3xl mx-auto px-6 py-24 sm:py-36 text-center">
+    <h2 class="reveal font-serif text-3xl sm:text-4xl mb-7 italic">"우리는 매일의 무드를 만듭니다"</h2>
     <p class="reveal text-ink/60 text-sm sm:text-base leading-relaxed" style="--reveal-delay:100ms">완벽하지 않아도 괜찮은 하루, 그 하루를 조금 더 나답게 만드는 옷.<br />무드로브는 특별한 날이 아닌 평범한 매일을 위한 옷을 만듭니다.</p>
   </section>
 </main>
@@ -348,8 +390,10 @@
       <button id="modal-close" class="p-1 text-2xl leading-none" aria-label="닫기">&times;</button>
     </div>
     <div class="grid sm:grid-cols-2 gap-6 px-5 sm:px-8 pb-8">
-      <div class="aspect-[4/5] rounded-md overflow-hidden bg-line">
-        <img id="modal-img" src="" class="w-full h-full object-cover" />
+      <div class="bezel-shell aspect-[4/5]">
+        <div class="bezel-core w-full h-full bg-line">
+          <img id="modal-img" src="" class="w-full h-full object-cover" />
+        </div>
       </div>
       <div class="flex flex-col">
         <p id="modal-badge" class="text-xs font-semibold text-rose mb-2"></p>
@@ -382,8 +426,13 @@
         </div>
 
         <div class="flex gap-2 mt-auto">
-          <button id="add-to-cart-btn" class="flex-1 border border-ink py-3 text-sm font-medium hover:bg-ink hover:text-white transition">장바구니 담기</button>
-          <button id="buy-now-btn" class="flex-1 bg-rose text-white py-3 text-sm font-medium hover:bg-rose-dark transition">바로 구매</button>
+          <button id="add-to-cart-btn" class="cta-pill cta-dark flex-1 justify-center border border-ink py-1.5 pl-5 pr-1.5 text-sm font-medium hover:bg-ink hover:text-white">
+            <span>장바구니 담기</span>
+          </button>
+          <button id="buy-now-btn" class="cta-pill cta-rose flex-1 justify-center bg-rose text-white py-1.5 pl-5 pr-1.5 text-sm font-medium hover:bg-rose-dark">
+            <span>바로 구매</span>
+            <span class="cta-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
         </div>
       </div>
     </div>
@@ -411,7 +460,10 @@
 
   <div id="cart-empty" class="hidden flex-col items-center justify-center flex-1 px-8 text-center gap-4">
     <p class="text-ink/60 text-sm leading-relaxed">아직 담긴 상품이 없어요.<br />이번 주 신상부터 둘러보실래요?</p>
-    <button id="cart-empty-shop-btn" class="px-6 py-3 border border-ink text-sm hover:bg-ink hover:text-white transition">NEW 보러가기</button>
+    <button id="cart-empty-shop-btn" class="cta-pill cta-dark border border-ink text-sm pl-6 pr-1.5 py-1.5 hover:bg-ink hover:text-white">
+      <span>NEW 보러가기</span>
+      <span class="cta-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
   </div>
 
   <div id="cart-body" class="flex-1 flex flex-col overflow-hidden">
@@ -429,7 +481,10 @@
         <span class="text-ink/60">총 합계</span>
         <span id="cart-total" class="font-bold text-lg">0원</span>
       </div>
-      <button id="checkout-btn" class="w-full bg-ink text-white py-3.5 text-sm font-medium hover:bg-black transition">주문하기</button>
+      <button id="checkout-btn" class="cta-pill cta-dark w-full justify-center bg-ink text-white py-2 pl-6 pr-1.5 text-sm font-medium hover:bg-black">
+        <span>주문하기</span>
+        <span class="cta-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
     </div>
   </div>
 </div>
