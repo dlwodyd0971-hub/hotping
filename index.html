@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MOODROBE(무드로브) | 데일리룩 여성 쇼핑몰</title>
+<meta name="description" content="MOODROBE - 20대 여성을 위한 데일리룩 편집숍. 매일의 무드를 입다." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          paper: '#FDFCFA',
+          ink: '#222222',
+          rose: '#C98A7D',
+          'rose-dark': '#B06F62',
+          sale: '#E0483E',
+          line: '#E7E2DB',
+        },
+        fontFamily: {
+          serif: ['"Playfair Display"', 'serif'],
+          sans: ['Pretendard', '-apple-system', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Pretendard', -apple-system, sans-serif; background:#FDFCFA; color:#222; }
+  .font-serif { font-family: 'Playfair Display', serif; }
+  ::-webkit-scrollbar { height: 6px; width: 6px; }
+  ::-webkit-scrollbar-thumb { background: #E7E2DB; border-radius: 4px; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .snap-x-child { scroll-snap-align: start; }
+  .fade-slide { transition: opacity .7s ease; }
+  [data-drawer] { transition: transform .35s cubic-bezier(.4,0,.2,1); }
+  [data-overlay] { transition: opacity .25s ease; }
+  .toast-enter { animation: toastIn .3s ease forwards; }
+  @keyframes toastIn { from { opacity:0; transform: translate(-50%, 12px);} to {opacity:1; transform: translate(-50%,0);} }
+  .card-img { transition: transform .5s ease; }
+  .card-hover:hover .card-img { transform: scale(1.05); }
+  .heart-fill { fill: #C98A7D; stroke:#C98A7D; }
+  input[type="radio"].size-radio:checked + label,
+  input[type="radio"].color-radio:checked + label { outline: 2px solid #222; outline-offset: 2px; }
+</style>
+</head>
+<body class="bg-paper text-ink antialiased">
+
+<!-- 1. 공지 바 -->
+<div id="notice-bar" class="bg-ink text-white text-[13px] sm:text-sm text-center py-2 px-10 relative">
+  <span>신규가입 시 즉시 사용 가능한 15% 쿠폰 지급 ✨</span>
+  <button id="notice-close" aria-label="공지 닫기" class="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-lg leading-none">&times;</button>
+</div>
+
+<!-- 2. 헤더 -->
+<header id="site-header" class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-line transition-shadow">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+      <button id="hamburger-btn" class="md:hidden p-2 -ml-2" aria-label="메뉴 열기">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="#222" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+
+      <a href="#" class="font-serif text-2xl sm:text-3xl tracking-wide select-none">MOODROBE</a>
+
+      <nav class="hidden md:flex items-center gap-8 text-[15px]">
+        <button class="gnb-link font-medium hover:text-rose transition" data-filter="BEST">BEST</button>
+        <button class="gnb-link font-medium hover:text-rose transition" data-filter="NEW">NEW 5%</button>
+        <button class="gnb-link font-medium hover:text-rose transition" data-filter="원피스">원피스</button>
+        <button class="gnb-link font-medium hover:text-rose transition" data-filter="상의">상의</button>
+        <button class="gnb-link font-medium hover:text-rose transition" data-filter="하의">하의</button>
+        <button class="gnb-link font-medium hover:text-rose transition" data-filter="아우터">아우터</button>
+        <button class="gnb-link font-medium text-sale hover:opacity-70 transition" data-filter="SALE">SALE</button>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <button id="search-btn" aria-label="검색 열기" class="p-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#222" stroke-width="1.6"/><path d="M21 21l-4.3-4.3" stroke="#222" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button id="cart-btn" aria-label="장바구니 열기" class="p-1 relative">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8Z" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="#222" stroke-width="1.6"/></svg>
+          <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-rose text-white text-[10px] leading-none rounded-full w-4 h-4 flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 모바일 드로어 -->
+<div id="mobile-drawer-overlay" data-overlay class="hidden fixed inset-0 bg-black/40 z-50 opacity-0"></div>
+<div id="mobile-drawer" data-drawer class="fixed top-0 left-0 h-full w-72 bg-paper z-50 -translate-x-full shadow-xl flex flex-col">
+  <div class="flex items-center justify-between px-5 h-16 border-b border-line">
+    <span class="font-serif text-xl">MENU</span>
+    <button id="drawer-close" class="p-2" aria-label="메뉴 닫기">&times;</button>
+  </div>
+  <nav class="flex flex-col p-5 gap-1 text-[15px]">
+    <button class="gnb-link text-left py-3 border-b border-line" data-filter="BEST">BEST</button>
+    <button class="gnb-link text-left py-3 border-b border-line" data-filter="NEW">NEW 5%</button>
+    <button class="gnb-link text-left py-3 border-b border-line" data-filter="원피스">원피스</button>
+    <button class="gnb-link text-left py-3 border-b border-line" data-filter="상의">상의</button>
+    <button class="gnb-link text-left py-3 border-b border-line" data-filter="하의">하의</button>
+    <button class="gnb-link text-left py-3 border-b border-line" data-filter="아우터">아우터</button>
+    <button class="gnb-link text-left py-3 text-sale" data-filter="SALE">SALE</button>
+  </nav>
+</div>
+
+<!-- 검색 오버레이 -->
+<div id="search-overlay" data-overlay class="hidden fixed inset-0 bg-paper z-50 opacity-0">
+  <div class="max-w-2xl mx-auto px-6 pt-8">
+    <div class="flex items-center justify-between mb-8">
+      <span class="font-serif text-xl">SEARCH</span>
+      <button id="search-close" class="p-2 text-2xl leading-none" aria-label="검색 닫기">&times;</button>
+    </div>
+    <div class="flex items-center border-b-2 border-ink pb-3">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="mr-3 shrink-0"><circle cx="11" cy="11" r="7" stroke="#222" stroke-width="1.6"/><path d="M21 21l-4.3-4.3" stroke="#222" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="search-input" type="text" placeholder="상품을 검색해보세요" class="w-full bg-transparent outline-none text-lg placeholder:text-ink/40" />
+    </div>
+    <p class="mt-8 mb-3 text-sm text-ink/50">추천 검색어</p>
+    <div class="flex flex-wrap gap-2">
+      <button class="search-chip px-4 py-2 rounded-full border border-line text-sm hover:border-rose hover:text-rose transition" data-chip="summer">#여름원피스</button>
+      <button class="search-chip px-4 py-2 rounded-full border border-line text-sm hover:border-rose hover:text-rose transition" data-chip="guest">#하객룩</button>
+      <button class="search-chip px-4 py-2 rounded-full border border-line text-sm hover:border-rose hover:text-rose transition" data-chip="fit">#체형커버</button>
+      <button class="search-chip px-4 py-2 rounded-full border border-line text-sm hover:border-rose hover:text-rose transition" data-chip="today">#오늘출발</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- 3. 히어로 슬라이더 -->
+  <section id="hero" class="relative w-full h-[440px] sm:h-[520px] lg:h-[620px] overflow-hidden bg-ink">
+    <div class="hero-slide fade-slide absolute inset-0" data-slide="0">
+      <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=1600&auto=format&fit=crop" class="w-full h-full object-cover opacity-70" />
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
+        <p class="tracking-[0.3em] text-xs sm:text-sm mb-4 font-light">SUMMER EDIT 2026</p>
+        <h1 class="font-serif text-3xl sm:text-5xl mb-7">여름의 무드를 입다</h1>
+        <button class="hero-shop-btn px-7 py-3 border border-white text-sm tracking-wide hover:bg-white hover:text-ink transition" data-filter="전체">컬렉션 보기</button>
+      </div>
+    </div>
+    <div class="hero-slide fade-slide absolute inset-0 opacity-0" data-slide="1">
+      <img src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=1600&auto=format&fit=crop" class="w-full h-full object-cover opacity-70" />
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
+        <p class="tracking-[0.3em] text-xs sm:text-sm mb-4 font-light">WEEKLY DROP</p>
+        <h1 class="font-serif text-3xl sm:text-5xl mb-7">NEW 5% — 이번 주 신상 전 품목 5% 할인</h1>
+        <button class="hero-shop-btn px-7 py-3 border border-white text-sm tracking-wide hover:bg-white hover:text-ink transition" data-filter="NEW">지금 보러가기</button>
+      </div>
+    </div>
+    <div class="hero-slide fade-slide absolute inset-0 opacity-0" data-slide="2">
+      <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?q=80&w=1600&auto=format&fit=crop" class="w-full h-full object-cover opacity-70" />
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6">
+        <p class="tracking-[0.3em] text-xs sm:text-sm mb-4 font-light">SELF MADE</p>
+        <h1 class="font-serif text-3xl sm:text-5xl mb-7">MADE BY MOODROBE — 자체제작 라인 오픈</h1>
+        <button class="hero-shop-btn px-7 py-3 border border-white text-sm tracking-wide hover:bg-white hover:text-ink transition" data-filter="전체">구경하기</button>
+      </div>
+    </div>
+
+    <button id="hero-prev" aria-label="이전 슬라이드" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="hero-next" aria-label="다음 슬라이드" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-3 text-white text-xs tracking-wider">
+      <span id="hero-page-current">01</span>
+      <div class="flex gap-1.5">
+        <span class="hero-dot w-6 h-[2px] bg-white/40" data-dot="0"></span>
+        <span class="hero-dot w-6 h-[2px] bg-white/40" data-dot="1"></span>
+        <span class="hero-dot w-6 h-[2px] bg-white/40" data-dot="2"></span>
+      </div>
+      <span>03</span>
+    </div>
+  </section>
+
+  <!-- 4. 기획전 배너 3개 -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <a href="#new-arrival" class="promo-banner group relative h-36 sm:h-48 rounded-md overflow-hidden" data-filter="전체">
+        <img src="https://images.unsplash.com/photo-1571513800374-df1bbe650e56?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+          <span class="text-white font-serif text-xl sm:text-2xl">휴가룩 🌴</span>
+        </div>
+      </a>
+      <a href="#new-arrival" class="promo-banner group relative h-36 sm:h-48 rounded-md overflow-hidden" data-filter="아우터">
+        <img src="https://images.unsplash.com/photo-1551803091-e20673f15770?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+          <span class="text-white font-serif text-xl sm:text-2xl">하객룩 💐</span>
+        </div>
+      </a>
+      <a href="#new-arrival" class="promo-banner group relative h-36 sm:h-48 rounded-md overflow-hidden" data-filter="SALE">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-ink/35 flex items-center justify-center">
+          <span class="text-white font-serif text-xl sm:text-2xl">SALE 최대 50%</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. NEW ARRIVAL -->
+  <section id="new-arrival" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="flex items-end justify-between mb-6">
+      <h2 class="font-serif text-2xl sm:text-3xl">NEW ARRIVAL</h2>
+    </div>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar mb-8 pb-1">
+      <button class="filter-tab px-4 py-2 text-sm rounded-full border whitespace-nowrap transition" data-filter="전체">전체</button>
+      <button class="filter-tab px-4 py-2 text-sm rounded-full border whitespace-nowrap transition" data-filter="원피스">원피스</button>
+      <button class="filter-tab px-4 py-2 text-sm rounded-full border whitespace-nowrap transition" data-filter="상의">상의</button>
+      <button class="filter-tab px-4 py-2 text-sm rounded-full border whitespace-nowrap transition" data-filter="하의">하의</button>
+      <button class="filter-tab px-4 py-2 text-sm rounded-full border whitespace-nowrap transition" data-filter="아우터">아우터</button>
+    </div>
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10"></div>
+    <div id="empty-filter" class="hidden text-center py-16 text-ink/50 text-sm"></div>
+  </section>
+
+  <!-- 6. 룩북 -->
+  <section class="py-10 sm:py-16 bg-white/60 border-y border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-6">
+      <h2 class="font-serif text-2xl sm:text-3xl">LOOKBOOK</h2>
+      <p class="text-sm text-ink/50 mt-1">무드로브가 제안하는 이번 주 룩</p>
+    </div>
+    <div id="lookbook-scroll" class="flex gap-4 overflow-x-auto no-scrollbar px-4 sm:px-6 snap-x">
+    </div>
+  </section>
+
+  <!-- 7. BEST ITEM -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+    <h2 class="font-serif text-2xl sm:text-3xl mb-8">BEST ITEM</h2>
+    <div id="best-grid" class="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10"></div>
+  </section>
+
+  <!-- 8. 리뷰 -->
+  <section class="bg-white/60 border-y border-line py-10 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <h2 class="font-serif text-2xl sm:text-3xl mb-8">이번 주 포토 리뷰</h2>
+      <div id="review-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- 9. 브랜드 스토리 -->
+  <section class="max-w-3xl mx-auto px-6 py-16 sm:py-24 text-center">
+    <h2 class="font-serif text-2xl sm:text-3xl mb-6 italic">"우리는 매일의 무드를 만듭니다"</h2>
+    <p class="text-ink/60 text-sm sm:text-base leading-relaxed">완벽하지 않아도 괜찮은 하루, 그 하루를 조금 더 나답게 만드는 옷.<br />무드로브는 특별한 날이 아닌 평범한 매일을 위한 옷을 만듭니다.</p>
+  </section>
+</main>
+
+<!-- 10. 푸터 -->
+<footer class="bg-ink text-white/70 pt-12 pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-10 text-sm">
+      <div>
+        <h3 class="font-serif text-white text-lg mb-3">CUSTOMER CENTER</h3>
+        <p>1544-0000</p>
+        <p>평일 10:00–17:00 (점심 12:00–13:00)</p>
+        <p>주말·공휴일 휴무</p>
+      </div>
+      <div>
+        <h3 class="font-serif text-white text-lg mb-3">COMPANY</h3>
+        <p>상호명 무드로브(MOODROBE) · 대표 김무드</p>
+        <p>사업자등록번호 123-45-67890</p>
+        <p>서울특별시 성동구 성수이로 12길 8, 3층</p>
+      </div>
+      <div>
+        <h3 class="font-serif text-white text-lg mb-3">FOLLOW</h3>
+        <a href="#" class="inline-flex items-center gap-2 hover:text-white transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          Instagram @moodrobe.official
+        </a>
+      </div>
+    </div>
+    <div class="border-t border-white/15 pt-6 text-xs text-white/40 flex flex-col sm:flex-row justify-between gap-2">
+      <span>&copy; 2026 MOODROBE. All rights reserved. (본 사이트는 포트폴리오 목적의 데모입니다)</span>
+      <span>Design &amp; Build by 재용 · 제작 문의 <a href="mailto:dlwodyd0971@gmail.com" class="underline hover:text-white">dlwodyd0971@gmail.com</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- 상품 상세 모달 -->
+<div id="product-modal-overlay" data-overlay class="hidden fixed inset-0 bg-black/50 z-[60] opacity-0 flex items-end sm:items-center justify-center">
+  <div id="product-modal" class="bg-paper w-full sm:max-w-3xl sm:rounded-lg max-h-[92vh] overflow-y-auto translate-y-full sm:translate-y-0 sm:opacity-0 sm:scale-95 transition-all duration-300">
+    <div class="flex justify-end p-3">
+      <button id="modal-close" class="p-1 text-2xl leading-none" aria-label="닫기">&times;</button>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-6 px-5 sm:px-8 pb-8">
+      <div class="aspect-[4/5] rounded-md overflow-hidden bg-line">
+        <img id="modal-img" src="" class="w-full h-full object-cover" />
+      </div>
+      <div class="flex flex-col">
+        <p id="modal-badge" class="text-xs font-semibold text-rose mb-2"></p>
+        <h3 id="modal-name" class="text-lg font-medium mb-2 leading-snug"></h3>
+        <p id="modal-desc" class="text-sm text-ink/55 mb-4 leading-relaxed"></p>
+        <div class="flex items-baseline gap-2 mb-5">
+          <span id="modal-discount" class="text-sale font-bold text-lg"></span>
+          <span id="modal-sale-price" class="font-bold text-lg"></span>
+          <span id="modal-price" class="text-ink/40 line-through text-sm"></span>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-sm font-medium mb-2">색상</p>
+          <div id="modal-colors" class="flex gap-2"></div>
+        </div>
+
+        <div class="mb-2">
+          <p class="text-sm font-medium mb-2">사이즈</p>
+          <div id="modal-sizes" class="flex gap-2"></div>
+        </div>
+        <p id="modal-size-error" class="hidden text-sale text-xs mb-3">사이즈를 선택해주세요</p>
+
+        <div class="flex items-center gap-4 mb-6 mt-3">
+          <p class="text-sm font-medium">수량</p>
+          <div class="flex items-center border border-line rounded">
+            <button id="qty-minus" class="w-8 h-8 text-lg" aria-label="수량 감소">-</button>
+            <span id="qty-value" class="w-8 text-center text-sm">1</span>
+            <button id="qty-plus" class="w-8 h-8 text-lg" aria-label="수량 증가">+</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mt-auto">
+          <button id="add-to-cart-btn" class="flex-1 border border-ink py-3 text-sm font-medium hover:bg-ink hover:text-white transition">장바구니 담기</button>
+          <button id="buy-now-btn" class="flex-1 bg-rose text-white py-3 text-sm font-medium hover:bg-rose-dark transition">바로 구매</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 룩 상세 오버레이 -->
+<div id="look-modal-overlay" data-overlay class="hidden fixed inset-0 bg-black/50 z-[60] opacity-0 flex items-center justify-center px-4">
+  <div class="bg-paper rounded-lg w-full max-w-sm p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 id="look-modal-title" class="font-serif text-xl"></h3>
+      <button id="look-modal-close" class="text-2xl leading-none" aria-label="닫기">&times;</button>
+    </div>
+    <div id="look-modal-items" class="flex flex-col gap-3"></div>
+  </div>
+</div>
+
+<!-- 장바구니 드로어 -->
+<div id="cart-drawer-overlay" data-overlay class="hidden fixed inset-0 bg-black/40 z-50 opacity-0"></div>
+<div id="cart-drawer" data-drawer class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-paper z-50 translate-x-full shadow-xl flex flex-col">
+  <div class="flex items-center justify-between px-5 h-16 border-b border-line shrink-0">
+    <span class="font-serif text-xl">CART</span>
+    <button id="cart-close" class="p-2 text-2xl leading-none" aria-label="장바구니 닫기">&times;</button>
+  </div>
+
+  <div id="cart-empty" class="hidden flex-col items-center justify-center flex-1 px-8 text-center gap-4">
+    <p class="text-ink/60 text-sm leading-relaxed">아직 담긴 상품이 없어요.<br />이번 주 신상부터 둘러보실래요?</p>
+    <button id="cart-empty-shop-btn" class="px-6 py-3 border border-ink text-sm hover:bg-ink hover:text-white transition">NEW 보러가기</button>
+  </div>
+
+  <div id="cart-body" class="flex-1 flex flex-col overflow-hidden">
+    <div class="px-5 py-4 border-b border-line shrink-0">
+      <div class="flex justify-between text-xs mb-2">
+        <span id="shipping-msg" class="text-ink/60"></span>
+      </div>
+      <div class="h-1.5 bg-line rounded-full overflow-hidden">
+        <div id="shipping-bar" class="h-full bg-rose transition-all duration-300" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4"></div>
+    <div class="px-5 py-5 border-t border-line shrink-0">
+      <div class="flex justify-between text-sm mb-4">
+        <span class="text-ink/60">총 합계</span>
+        <span id="cart-total" class="font-bold text-lg">0원</span>
+      </div>
+      <button id="checkout-btn" class="w-full bg-ink text-white py-3.5 text-sm font-medium hover:bg-black transition">주문하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div id="toast" class="hidden fixed left-1/2 bottom-8 -translate-x-1/2 bg-ink text-white text-sm px-5 py-3 rounded-full z-[70] shadow-lg"></div>
+
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
