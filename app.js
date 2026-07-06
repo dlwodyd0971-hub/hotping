@@ -33,17 +33,40 @@ function findProduct(id) {
   return PRODUCTS.find((p) => p.id === id);
 }
 
+/* ---------- 스크롤 리빌 ---------- */
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("reveal-in");
+      revealObserver.unobserve(entry.target);
+    });
+  },
+  { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+);
+function observeReveal(root) {
+  (root || document).querySelectorAll(".reveal:not(.reveal-in)").forEach((el, i) => {
+    if (!el.style.getPropertyValue("--reveal-delay")) {
+      el.style.setProperty("--reveal-delay", `${Math.min(i, 7) * 70}ms`);
+    }
+    revealObserver.observe(el);
+  });
+}
+
 /* ---------- 토스트 ---------- */
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
-  el.classList.remove("hidden");
+  el.classList.remove("hidden", "toast-leave");
   el.classList.remove("toast-enter");
   void el.offsetWidth;
   el.classList.add("toast-enter");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+  toastTimer = setTimeout(() => {
+    el.classList.add("toast-leave");
+    setTimeout(() => el.classList.add("hidden"), 260);
+  }, 2200);
 }
 
 /* ---------- 오버레이/드로어 공통 ---------- */
@@ -228,9 +251,10 @@ function filterProducts() {
 }
 
 function updateFilterTabUI() {
+  let activeBtn = null;
   document.querySelectorAll(".filter-tab").forEach((btn) => {
     const active = btn.dataset.filter === activeFilter;
-    btn.classList.toggle("bg-ink", active);
+    if (active) activeBtn = btn;
     btn.classList.toggle("text-white", active);
     btn.classList.toggle("border-ink", active);
     btn.classList.toggle("border-line", !active);
@@ -240,7 +264,26 @@ function updateFilterTabUI() {
     const active = btn.dataset.filter === activeFilter;
     btn.classList.toggle("text-rose", active);
   });
+  positionFilterIndicator(activeBtn);
 }
+
+function positionFilterIndicator(activeBtn) {
+  const indicator = document.getElementById("filter-indicator");
+  const wrap = document.getElementById("filter-tabs-wrap");
+  if (!indicator || !wrap) return;
+  if (!activeBtn) {
+    indicator.style.width = "0px";
+    return;
+  }
+  const wrapRect = wrap.getBoundingClientRect();
+  const btnRect = activeBtn.getBoundingClientRect();
+  indicator.style.width = `${btnRect.width}px`;
+  indicator.style.transform = `translateX(${btnRect.left - wrapRect.left}px)`;
+}
+window.addEventListener("resize", () => {
+  const activeBtn = document.querySelector(`.filter-tab[data-filter="${typeof activeFilter === "string" ? activeFilter : ""}"]`);
+  positionFilterIndicator(activeBtn);
+});
 
 /* ---------- 상품 카드 렌더 ---------- */
 function productCardHTML(p, opts) {
@@ -256,8 +299,9 @@ function productCardHTML(p, opts) {
     ? `<span class="absolute -top-1 -left-1 font-serif text-5xl sm:text-6xl text-ink/10 select-none leading-none z-0">${opts.rank}</span>`
     : "";
 
+  const delay = Math.min(opts.idx || 0, 7) * 60;
   return `
-  <div class="product-card group cursor-pointer relative" data-id="${p.id}">
+  <div class="product-card reveal group cursor-pointer relative" data-id="${p.id}" style="--reveal-delay:${delay}ms">
     <div class="relative aspect-[4/5] rounded-md overflow-hidden bg-line mb-3 card-hover">
       ${rankHTML}
       <img src="${p.image}" alt="${p.name}" class="card-img w-full h-full object-cover relative z-[1]" loading="lazy" />
@@ -292,15 +336,18 @@ function renderGrid() {
     empty.textContent = "조건에 맞는 상품이 없어요. 다른 카테고리를 확인해보세요.";
   } else {
     empty.classList.add("hidden");
-    grid.innerHTML = list.map((p) => productCardHTML(p)).join("");
+    grid.innerHTML = list.map((p, i) => productCardHTML(p, { idx: i })).join("");
   }
+  observeReveal(grid);
 }
 
 function renderBestGrid() {
   const top4 = [...PRODUCTS].sort((a, b) => b.buyers - a.buyers).slice(0, 4);
-  document.getElementById("best-grid").innerHTML = top4
-    .map((p, i) => productCardHTML(p, { rank: i + 1 }))
+  const grid = document.getElementById("best-grid");
+  grid.innerHTML = top4
+    .map((p, i) => productCardHTML(p, { rank: i + 1, idx: i }))
     .join("");
+  observeReveal(grid);
 }
 
 /* 카드 클릭 위임 (그리드 재렌더링에도 항상 동작) */
@@ -324,8 +371,11 @@ function toggleWishlist(id) {
   if (idx > -1) wishlist.splice(idx, 1);
   else wishlist.push(id);
   saveWishlist();
-  document.querySelectorAll(`.wish-btn[data-id="${id}"] svg`).forEach((svg) => {
-    svg.classList.toggle("heart-fill", wishlist.includes(id));
+  document.querySelectorAll(`.wish-btn[data-id="${id}"]`).forEach((btn) => {
+    btn.querySelector("svg").classList.toggle("heart-fill", wishlist.includes(id));
+    btn.classList.remove("pop");
+    void btn.offsetWidth;
+    btn.classList.add("pop");
   });
 }
 
@@ -333,12 +383,12 @@ function toggleWishlist(id) {
 function renderLookbook() {
   const wrap = document.getElementById("lookbook-scroll");
   wrap.innerHTML = LOOKBOOK.map(
-    (look) => `
-    <div class="look-card snap-x-child relative shrink-0 w-[240px] sm:w-[300px] h-[340px] sm:h-[420px] rounded-md overflow-hidden group cursor-pointer" data-look-id="${look.id}">
-      <img src="${look.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+    (look, i) => `
+    <div class="look-card reveal snap-x-child relative shrink-0 w-[240px] sm:w-[300px] h-[340px] sm:h-[420px] rounded-md overflow-hidden group cursor-pointer" data-look-id="${look.id}" style="--reveal-delay:${i * 80}ms">
+      <img src="${look.image}" class="w-full h-full object-cover group-hover:scale-105" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
       <p class="absolute top-4 left-4 text-white font-serif text-lg">${look.title}</p>
-      <div class="absolute inset-0 flex items-end justify-center opacity-0 group-hover:opacity-100 transition pb-5">
+      <div class="look-overlay absolute inset-0 flex items-end justify-center opacity-0 group-hover:opacity-100 pb-5">
         <span class="look-shop-btn bg-white/95 text-ink text-xs font-medium px-4 py-2.5 rounded-full">이 룩 쇼핑하기</span>
       </div>
     </div>`
@@ -350,6 +400,7 @@ function renderLookbook() {
       openLookModal(look);
     });
   });
+  observeReveal(wrap);
 }
 
 function openLookModal(look) {
@@ -393,9 +444,10 @@ function initLookModal() {
 
 /* ---------- 리뷰 ---------- */
 function renderReviews() {
-  document.getElementById("review-grid").innerHTML = REVIEWS.map(
-    (r) => `
-    <div class="bg-paper rounded-md overflow-hidden border border-line">
+  const grid = document.getElementById("review-grid");
+  grid.innerHTML = REVIEWS.map(
+    (r, i) => `
+    <div class="reveal bg-paper rounded-md overflow-hidden border border-line" style="--reveal-delay:${i * 90}ms">
       <div class="aspect-square overflow-hidden">
         <img src="${r.image}" class="w-full h-full object-cover" />
       </div>
@@ -409,6 +461,7 @@ function renderReviews() {
       </div>
     </div>`
   ).join("");
+  observeReveal(grid);
 }
 
 /* ---------- 히어로 슬라이더 ---------- */
@@ -421,9 +474,14 @@ function initHero() {
 
   function goTo(i) {
     heroIndex = (i + slides.length) % slides.length;
-    slides.forEach((s, idx) => s.classList.toggle("opacity-0", idx !== heroIndex));
-    dots.forEach((d, idx) => d.classList.toggle("bg-white/40", idx !== heroIndex));
-    dots.forEach((d, idx) => d.classList.toggle("bg-white", idx === heroIndex));
+    slides.forEach((s, idx) => s.classList.toggle("is-active", idx === heroIndex));
+    dots.forEach((d, idx) => {
+      const active = idx === heroIndex;
+      d.classList.toggle("bg-white/40", !active);
+      d.classList.toggle("bg-white", active);
+      d.classList.toggle("w-6", !active);
+      d.classList.toggle("w-9", active);
+    });
     pageCurrent.textContent = String(heroIndex + 1).padStart(2, "0");
   }
   function next() {
@@ -575,9 +633,15 @@ function addToCart() {
 function updateCartBadge() {
   const count = cart.reduce((sum, c) => sum + c.qty, 0);
   const badge = document.getElementById("cart-badge");
+  const prevText = badge.textContent;
   if (count > 0) {
     badge.textContent = count > 99 ? "99+" : count;
     badge.classList.remove("hidden");
+    if (prevText !== badge.textContent) {
+      badge.classList.remove("pop");
+      void badge.offsetWidth;
+      badge.classList.add("pop");
+    }
   } else {
     badge.classList.add("hidden");
   }
@@ -724,4 +788,13 @@ document.addEventListener("DOMContentLoaded", () => {
   renderBestGrid();
   renderLookbook();
   renderReviews();
+
+  observeReveal(document);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      const activeBtn = document.querySelector(`.filter-tab[data-filter="${typeof activeFilter === "string" ? activeFilter : ""}"]`);
+      positionFilterIndicator(activeBtn);
+    });
+  }
 });
