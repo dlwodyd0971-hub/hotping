@@ -51,6 +51,8 @@
   .hero-slide.is-active { opacity: 1; z-index: 1; }
   .hero-slide img { transition: transform 6.5s var(--ease-out-quart); transform: scale(1.06); }
   .hero-slide.is-active img { transform: scale(1); }
+  .hero-copy { pointer-events: none; }
+  .hero-copy .hero-shop-btn { pointer-events: auto; }
   .hero-slide .hero-copy > * { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease-out-quart), transform .7s var(--ease-out-quart); }
   .hero-slide.is-active .hero-copy > *:nth-child(1) { transition-delay: .15s; }
   .hero-slide.is-active .hero-copy > *:nth-child(2) { transition-delay: .28s; }
@@ -253,14 +255,14 @@
       </div>
     </div>
 
-    <button id="hero-prev" aria-label="이전 슬라이드" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2">
+    <button id="hero-prev" aria-label="이전 슬라이드" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2 z-10">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button id="hero-next" aria-label="다음 슬라이드" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2">
+    <button id="hero-next" aria-label="다음 슬라이드" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2 z-10">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
-    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-3 text-white text-xs tracking-wider">
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 text-white text-xs tracking-wider">
       <span id="hero-page-current">01</span>
       <div class="flex gap-1.5">
         <span class="hero-dot w-6 h-[2px] bg-white/40" data-dot="0"></span>
